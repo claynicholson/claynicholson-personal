@@ -4,6 +4,7 @@ import HomeClient from "./HomeClient";
 // are in the raw HTML response. The interactive gallery lives in HomeClient.
 
 const SITE_URL = "https://claynicholson.com/";
+const IMAGE_URL = "https://claynicholson.com/clay-nicholson.jpg";
 const DESCRIPTION =
   "MIT student (EECS, Course 6-5), researcher at the MIT Quantum Coherence Lab, and Venture Partner at Contrary. Founder of Hack Club Blueprint and co-founder of Green Mountain Robotics.";
 
@@ -11,6 +12,7 @@ export const metadata = {
   title: "Clay Nicholson",
   description: DESCRIPTION,
   alternates: { canonical: SITE_URL },
+  robots: { "max-image-preview": "large" },
   openGraph: {
     type: "profile",
     title: "Clay Nicholson",
@@ -18,6 +20,7 @@ export const metadata = {
     url: SITE_URL,
     firstName: "Clay",
     lastName: "Nicholson",
+    images: [{ url: IMAGE_URL, width: 420, height: 420, alt: "Clay Nicholson" }],
   },
   twitter: {
     card: "summary",
@@ -25,6 +28,7 @@ export const metadata = {
     description: DESCRIPTION,
     site: "@claynicholsonvt",
     creator: "@claynicholsonvt",
+    images: [IMAGE_URL],
   },
 };
 
@@ -36,6 +40,7 @@ const jsonLd = {
       "@id": "https://claynicholson.com/#person",
       name: "Clay Nicholson",
       url: SITE_URL,
+      image: IMAGE_URL,
       mainEntityOfPage: { "@id": "https://claynicholson.com/#website" },
       description: DESCRIPTION,
       jobTitle: "Venture Partner",
@@ -110,6 +115,7 @@ const jsonLd = {
       url: SITE_URL,
       name: "Clay Nicholson",
       publisher: { "@id": "https://claynicholson.com/#person" },
+      primaryImageOfPage: { "@type": "ImageObject", url: IMAGE_URL },
     },
   ],
 };

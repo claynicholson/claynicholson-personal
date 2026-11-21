@@ -67,6 +67,13 @@ function SocialLink({ href, icon, label }) {
 export function HeroCard() {
   return (
     <div className="content-card">
+      <img
+        src="/clay-nicholson.jpg"
+        alt="Clay Nicholson"
+        width={420}
+        height={420}
+        className="content-card-avatar"
+      />
       <h1 className="content-card-name">Clay Nicholson</h1>
       <p className="content-card-tagline">MIT &apos;30 · EECS (Course 6-5) · Vermont</p>
       <div className="content-card-socials">

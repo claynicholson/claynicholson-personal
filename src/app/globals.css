@@ -159,6 +159,17 @@ a:hover {
   margin-bottom: 0.35rem;
 }
 
+.content-card-avatar {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  filter: grayscale(100%);
+  margin-bottom: 0.6rem;
+}
+
 .content-card-tagline {
   font-size: 0.92rem;
   color: #888;

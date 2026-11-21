@@ -3,6 +3,7 @@
 import { useMemo, useRef, useCallback, useEffect } from "react";
 import { galleryMedia, getMediaUrl } from "@/data/media";
 import focalPoints from "@/data/focalPoints.json";
+import galleryAlts from "@/data/galleryAlts.json";
 import {
   HeroCard,
   AboutCard,
@@ -44,10 +45,10 @@ function VideoCell({ src, className }) {
   );
 }
 
-function ImageCell({ src, className, objectPosition }) {
+function ImageCell({ src, alt, className, objectPosition }) {
   return (
     <div className={`${className} gallery-cell`}>
-      <img src={src} alt="" loading="lazy" decoding="async" className="gallery-media" style={{ objectPosition }} />
+      <img src={src} alt={alt} loading="lazy" decoding="async" className="gallery-media" style={{ objectPosition }} />
     </div>
   );
 }
@@ -58,7 +59,7 @@ function MediaItem({ item }) {
   if (item.type === "video") {
     return <VideoCell src={url} className={spanClass} />;
   }
-  return <ImageCell src={url} className={spanClass} objectPosition={focalPoints[item.filename] || "50% 50%"} />;
+  return <ImageCell src={url} alt={galleryAlts[item.filename] || "Photo from the gallery"} className={spanClass} objectPosition={focalPoints[item.filename] || "50% 50%"} />;
 }
 
 // size: "sm" = 3 cols (1 lane), "lg" = 6 cols (2 lanes). Row span is fit to the
