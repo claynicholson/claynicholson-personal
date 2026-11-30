@@ -6,6 +6,7 @@ export default function sitemap() {
   return [
     { url: `${SITE}/`, changeFrequency: "monthly", priority: 1 },
     { url: `${SITE}/blog`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE}/isometricmit`, changeFrequency: "monthly", priority: 0.6 },
     ...getPostSlugs().map((slug) => ({
       url: `${SITE}/blog/${slug}`,
       changeFrequency: "yearly",
