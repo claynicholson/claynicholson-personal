@@ -110,3 +110,112 @@
   outline: 2px solid #f0b37e;
   outline-offset: -2px;
 }
+
+/* Place search (maps that know their geography) and the pin it drops. */
+.isomit-search {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 30;
+  width: min(22rem, calc(100% - 2rem));
+  border-radius: 10px;
+  background: rgba(24, 22, 20, 0.88);
+  backdrop-filter: blur(6px);
+  cursor: default;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.isomit-search form {
+  display: flex;
+}
+
+.isomit-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 0.9rem;
+}
+
+.isomit-search input::placeholder {
+  color: #a9a296;
+}
+
+.isomit-search form button {
+  padding: 0 0.9rem;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: #f0b37e;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.isomit-search input:focus-visible,
+.isomit-search button:focus-visible {
+  outline: 2px solid #f0b37e;
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+.isomit-search ul {
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.isomit-search li button {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  background: transparent;
+  color: #f4efe6;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.isomit-search li button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.isomit-search-note,
+.isomit-search-credit {
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.75rem;
+  color: #d8d1c4;
+}
+
+.isomit-search-credit {
+  font-size: 0.65rem;
+  color: #a9a296;
+}
+
+.isomit-search-credit a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.isomit-pin {
+  position: absolute;
+  z-index: 15;
+  width: 22px;
+  height: 22px;
+  margin: -29px 0 0 -11px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: #e2452f;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  transform: rotate(-45deg);
+  pointer-events: none;
+}

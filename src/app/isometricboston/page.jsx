@@ -10,6 +10,18 @@ export const metadata = {
 
 const FOCUS = { x: 0.6, y: 0.47, zoom: 1.6 };
 
+// Where latitude/longitude land on the map. The map is a flat view from the south at 30 degrees above the
+// horizon, 1024 px per 150 m: east-west is true to scale, north-south is halved. (lat0, lon0) is the map centre.
+const PX_PER_M = 1024 / 150;
+const GEO = {
+  lat0: 42.358,
+  lon0: -71.0765,
+  x0: 29184,
+  y0: 11712,
+  kx: 111320 * Math.cos((42.358 * Math.PI) / 180) * PX_PER_M,
+  ky: 110950 * 0.5 * PX_PER_M,
+};
+
 // Full-bleed map: the viewer paints its own dark surface under the site nav.
 export default function IsometricBostonPage() {
   return (
@@ -17,6 +29,7 @@ export default function IsometricBostonPage() {
       <MapViewer
         base="/isometricboston/tiles"
         focus={FOCUS}
+        geo={GEO}
         label="Isometric pixel-art map of greater Boston. Drag to pan, scroll or pinch to zoom."
       />
       <div className="isomit-caption">

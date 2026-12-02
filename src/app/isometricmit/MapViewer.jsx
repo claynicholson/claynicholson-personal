@@ -8,7 +8,9 @@ const MAX_SCALE = 4; // screen px per map px; above 1 the art is enlarged with h
 // Pan-and-zoom viewer for a pyramid of image tiles. No map library: the map is
 // a flat picture, so a transform plus "which tiles are on screen" is all it needs.
 // base: where the tile pyramid lives. focus: the first view (map fractions, and zoom relative to "fill the box").
-export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = MIT.label }) {
+// geo: how latitude/longitude land on the map ({ lat0, lon0, x0, y0, kx, ky }: map px per degree around a known
+// point). When given, the viewer shows a place search.
+export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = MIT.label, geo = null }) {
   const boxRef = useRef(null);
   const [manifest, setManifest] = useState(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -18,6 +20,10 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
   viewRef.current = view;
   const pointers = useRef(new Map());
   const gesture = useRef(null);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState(null);
+  const [status, setStatus] = useState("idle"); // idle | loading | empty | error
+  const [pin, setPin] = useState(null);
 
   useEffect(() => {
     fetch(`${base}/manifest.json`)
@@ -40,9 +46,10 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
       const scale = Math.min(MAX_SCALE, Math.max(min, v.scale));
       const vw = size.w / scale;
       const vh = size.h / scale;
-      // Keep at least a third of the view over the map.
-      const x = Math.min(manifest.width - vw / 3, Math.max(-vw * (2 / 3), v.x));
-      const y = Math.min(manifest.height - vh / 3, Math.max(-vh * (2 / 3), v.y));
+      // The view stays inside the map. Where the whole map fits along an axis it is centred there, so
+      // zooming out always ends with the map in the middle of the window, not pushed into a corner.
+      const x = vw >= manifest.width ? (manifest.width - vw) / 2 : Math.min(manifest.width - vw, Math.max(0, v.x));
+      const y = vh >= manifest.height ? (manifest.height - vh) / 2 : Math.min(manifest.height - vh, Math.max(0, v.y));
       return { scale, x, y };
     },
     [manifest, size]
@@ -75,6 +82,7 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
     const el = boxRef.current;
     if (!el) return;
     const onWheel = (e) => {
+      if (e.target.closest?.(".isomit-search")) return; // let the result list scroll
       e.preventDefault();
       const r = el.getBoundingClientRect();
       zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
@@ -167,6 +175,48 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
 
   const centre = (f) => zoomAt(f, size.w / 2, size.h / 2);
 
+  const placeName = (r) => r.display_name.split(",").slice(0, 3).join(",");
+
+  const goTo = (r) => {
+    const x = geo.x0 + (Number(r.lon) - geo.lon0) * geo.kx;
+    const y = geo.y0 - (Number(r.lat) - geo.lat0) * geo.ky;
+    setPin({ x, y, name: placeName(r) });
+    setResults(null);
+    setStatus("idle");
+    setView((v) => {
+      const scale = Math.max(v.scale, 0.6);
+      return clamp({ scale, x: x - size.w / scale / 2, y: y - size.h / scale / 2 });
+    });
+  };
+
+  // Place lookup by OpenStreetMap's Nominatim, limited to the area the map covers. One request per submit.
+  const search = async (e) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (!q || !manifest) return;
+    const dLon = manifest.width / 2 / geo.kx;
+    const dLat = manifest.height / 2 / geo.ky;
+    const box = [geo.lon0 - dLon, geo.lat0 + dLat, geo.lon0 + dLon, geo.lat0 - dLat];
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&bounded=1&viewbox=${box.join(",")}&q=${encodeURIComponent(q)}`;
+    setStatus("loading");
+    setResults(null);
+    try {
+      const res = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!res.ok) throw new Error(String(res.status));
+      const list = (await res.json()).filter(
+        (r) => Math.abs(Number(r.lon) - geo.lon0) <= dLon && Math.abs(Number(r.lat) - geo.lat0) <= dLat
+      );
+      if (!list.length) setStatus("empty");
+      else if (list.length === 1) goTo(list[0]);
+      else {
+        setResults(list);
+        setStatus("idle");
+      }
+    } catch {
+      setStatus("error");
+    }
+  };
+
   return (
     <div
       ref={boxRef}
@@ -183,6 +233,62 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
       aria-label={label}
     >
       {tiles}
+      {pin && view && (
+        <div
+          className="isomit-pin"
+          style={{ left: Math.round((pin.x - view.x) * view.scale), top: Math.round((pin.y - view.y) * view.scale) }}
+          title={pin.name}
+        />
+      )}
+      {geo && (
+        <div
+          className="isomit-search"
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setResults(null);
+              setStatus("idle");
+            }
+          }}
+        >
+          <form onSubmit={search} role="search">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search a place or address"
+              aria-label="Search a place or address on the map"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+            <button type="submit" disabled={status === "loading"}>
+              {status === "loading" ? "…" : "Search"}
+            </button>
+          </form>
+          {status === "empty" && <p className="isomit-search-note">No match inside this map.</p>}
+          {status === "error" && <p className="isomit-search-note">Search is unavailable right now.</p>}
+          {results && (
+            <ul>
+              {results.map((r) => (
+                <li key={r.place_id}>
+                  <button type="button" onClick={() => goTo(r)}>
+                    {placeName(r)}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {(results || status !== "idle") && (
+            <p className="isomit-search-credit">
+              Search by{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+                OpenStreetMap
+              </a>
+            </p>
+          )}
+        </div>
+      )}
       {!view && <p className="isomit-loading">Loading the map…</p>}
       <div className="isomit-zoom" onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()}>
         <button type="button" onClick={() => centre(1.6)} aria-label="Zoom in">
