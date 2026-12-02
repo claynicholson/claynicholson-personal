@@ -23,7 +23,6 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
   const [query, setQuery] = useState("");
   const [results, setResults] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | loading | empty | error
-  const [pin, setPin] = useState(null);
 
   useEffect(() => {
     fetch(`${base}/manifest.json`)
@@ -180,7 +179,6 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
   const goTo = (r) => {
     const x = geo.x0 + (Number(r.lon) - geo.lon0) * geo.kx;
     const y = geo.y0 - (Number(r.lat) - geo.lat0) * geo.ky;
-    setPin({ x, y, name: placeName(r) });
     setResults(null);
     setStatus("idle");
     setView((v) => {
@@ -233,13 +231,6 @@ export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = 
       aria-label={label}
     >
       {tiles}
-      {pin && view && (
-        <div
-          className="isomit-pin"
-          style={{ left: Math.round((pin.x - view.x) * view.scale), top: Math.round((pin.y - view.y) * view.scale) }}
-          title={pin.name}
-        />
-      )}
       {geo && (
         <div
           className="isomit-search"
