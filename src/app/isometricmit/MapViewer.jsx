@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const BASE = "/isometricmit/tiles";
+const MIT = { base: "/isometricmit/tiles", focus: { x: 0.47, y: 0.56, zoom: 0.75 }, label: "Isometric pixel-art map of MIT and Kendall Square. Drag to pan, scroll or pinch to zoom." };
 const MAX_SCALE = 4; // screen px per map px; above 1 the art is enlarged with hard edges
 
 // Pan-and-zoom viewer for a pyramid of image tiles. No map library: the map is
 // a flat picture, so a transform plus "which tiles are on screen" is all it needs.
-export default function MapViewer() {
+// base: where the tile pyramid lives. focus: the first view (map fractions, and zoom relative to "fill the box").
+export default function MapViewer({ base = MIT.base, focus = MIT.focus, label = MIT.label }) {
   const boxRef = useRef(null);
   const [manifest, setManifest] = useState(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -19,10 +20,10 @@ export default function MapViewer() {
   const gesture = useRef(null);
 
   useEffect(() => {
-    fetch(`${BASE}/manifest.json`)
+    fetch(`${base}/manifest.json`)
       .then((r) => r.json())
       .then((m) => setManifest({ ...m, sets: Object.fromEntries(Object.entries(m.tiles).map(([z, list]) => [z, new Set(list)])) }));
-  }, []);
+  }, [base]);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -47,14 +48,14 @@ export default function MapViewer() {
     [manifest, size]
   );
 
-  // First view: the campus and river, filling the box.
+  // First view: the focus point, filling the box.
   useEffect(() => {
     if (!manifest || !size.w || viewRef.current) return;
-    const scale = Math.max(size.w / manifest.width, size.h / manifest.height) * 0.75;
-    const cx = manifest.width * 0.47;
-    const cy = manifest.height * 0.56;
+    const scale = Math.max(size.w / manifest.width, size.h / manifest.height) * focus.zoom;
+    const cx = manifest.width * focus.x;
+    const cy = manifest.height * focus.y;
     setView(clamp({ scale, x: cx - size.w / scale / 2, y: cy - size.h / scale / 2 }));
-  }, [manifest, size, clamp]);
+  }, [manifest, size, clamp, focus]);
 
   const zoomAt = useCallback(
     (factor, sx, sy) => {
@@ -146,7 +147,7 @@ export default function MapViewer() {
           tiles.push(
             <img
               key={`${level}/${tx}/${ty}`}
-              src={`${BASE}/${level}/${tx}/${ty}.webp`}
+              src={`${base}/${level}/${tx}/${ty}.webp`}
               alt=""
               draggable={false}
               decoding="async"
@@ -179,7 +180,7 @@ export default function MapViewer() {
         zoomAt(2, p.x, p.y);
       }}
       role="application"
-      aria-label="Isometric pixel-art map of MIT and Kendall Square. Drag to pan, scroll or pinch to zoom."
+      aria-label={label}
     >
       {tiles}
       {!view && <p className="isomit-loading">Loading the map…</p>}
