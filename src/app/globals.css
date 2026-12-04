@@ -52,8 +52,7 @@ a:hover {
 /* ── Shared navbar (root layout: /, /status, /blog) ── */
 
 .site-nav {
-  /* in normal flow — scrolls up with the page. position:relative keeps it the
-     containing block for the absolutely-placed status dot. */
+  /* in normal flow — scrolls up with the page */
   position: relative;
   z-index: 100;
   background: #fff;
@@ -101,25 +100,14 @@ a:hover {
   color: #1a1a1a;
 }
 
-/* Once the centered nav nears full width, pad the right so Home/Blog clear the
-   edge-pinned status dot. */
-@media (max-width: 1264px) {
-  .site-nav-inner {
-    padding-right: 3rem;
-  }
-}
-
 @media (max-width: 640px) {
   .site-nav-inner {
     height: 56px;
     padding-left: 1.25rem;
-    padding-right: 2.75rem;
+    padding-right: 1.25rem;
   }
   .site-nav-links {
     gap: 1.1rem;
-  }
-  .status-light {
-    right: 1rem;
   }
 }
 
@@ -500,6 +488,106 @@ a:hover {
   opacity: 0;
 }
 
+/* ── Project tiles: B&W previews that colour and zoom in toward the cursor ── */
+
+.project-tile {
+  --mx: 0.5;
+  --my: 0.5;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #111;
+  text-decoration: none;
+  isolation: isolate;
+}
+
+.project-tile-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(100%) contrast(1.05);
+  transform-origin: calc(var(--mx) * 100%) calc(var(--my) * 100%);
+  transition:
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform-origin 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.6s ease;
+  will-change: transform;
+}
+
+/* Inner shadow that deepens on hover, so the tile reads as a window you lean into. */
+.project-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0 rgba(0, 0, 0, 0);
+  transition: box-shadow 0.8s ease;
+}
+
+.project-tile-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 2.5rem 1.1rem 0.9rem;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0));
+  color: #fff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.project-tile-title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 1.05rem;
+}
+
+.project-tile-arrow {
+  margin-left: 0.4rem;
+  opacity: 0.7;
+}
+
+.project-tile-desc {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+@media (hover: hover) {
+  .project-tile:hover .project-tile-img {
+    transform: scale(var(--zoom, 1.6));
+    filter: none;
+  }
+  .project-tile:hover::after {
+    box-shadow: inset 0 0 90px 10px rgba(0, 0, 0, 0.35);
+  }
+  .project-tile:hover .project-tile-caption {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.12s;
+  }
+}
+
+/* Touch screens have no hover: keep the caption visible so the tile is legible. */
+@media (hover: none) {
+  .project-tile-caption { opacity: 1; transform: none; }
+}
+
+.project-tile:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.project-tile:focus-visible .project-tile-caption { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-tile-img { transition: filter 0.3s ease; }
+  .project-tile:hover .project-tile-img { transform: none; }
+}
+
 @media (max-width: 1024px) {
   .gallery-grid {
     grid-template-columns: repeat(48, 1fr);
@@ -578,21 +666,10 @@ a:hover {
 }
 
 /* ═══════════════════════════════════════════
-   STATUS — header light + /status page
+   STATUS — /status page
    ═══════════════════════════════════════════ */
 
-/* ── Pinging status light (header) ── */
-
-/* Pinned to the screen's right edge, separate from the centered nav buttons. */
-.status-light {
-  position: absolute;
-  right: 1.5rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
+/* ── Status dots (/status page) ── */
 
 .status-dot {
   position: relative;

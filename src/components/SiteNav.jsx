@@ -1,5 +1,3 @@
-import StatusLight from "@/components/StatusLight";
-
 // Shared navbar rendered once in the root layout, so /, /status and /blog all
 // get the identical header.
 export default function SiteNav() {
@@ -14,7 +12,6 @@ export default function SiteNav() {
           <a href="/blog">Blog</a>
         </div>
       </div>
-      <StatusLight />
     </nav>
   );
 }

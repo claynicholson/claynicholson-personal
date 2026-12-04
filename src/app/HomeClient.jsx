@@ -21,6 +21,7 @@ import {
   BlogCard,
   OutroCard,
 } from "@/components/ContentCards";
+import ProjectTile, { PROJECTS } from "@/components/ProjectTile";
 
 const GLOBAL_FILTER = "grayscale(100%)";
 
@@ -72,6 +73,7 @@ const CONTENT_INSERTS = [
   { at: 24,  Component: FutureCard,     key: "future",     size: "sm" },
   { at: 30,  Component: ExperienceCard, key: "experience", size: "lg" },
   { at: 38,  Component: ProjectsCard,   key: "projects",   size: "lg" },
+  ...PROJECTS.map((p) => ({ at: 38, project: p, key: `project-${p.key}` })),
   { at: 52,  Component: ResearchCard,   key: "research",   size: "lg" },
   { at: 62,  Component: AwardsCard,     key: "awards",     size: "lg" },
   { at: 74,  Component: RoboticsCard,   key: "robotics",   size: "sm" },
@@ -81,6 +83,15 @@ const CONTENT_INSERTS = [
   { at: 104, Component: BlogCard,       key: "blog",       size: "sm" },
   { at: 150, Component: OutroCard,      key: "outro",      size: "sm" },
 ];
+
+function renderInsert({ Component, key, size, project }) {
+  if (project) return <ProjectTile key={key} project={project} />;
+  return (
+    <div key={key} className={`content-cell content-cell-${size}`}>
+      <Component />
+    </div>
+  );
+}
 
 export default function Home() {
 
@@ -101,12 +112,7 @@ export default function Home() {
 
     while (mediaIdx < media.length || insertIdx < CONTENT_INSERTS.length) {
       if (insertIdx < CONTENT_INSERTS.length && mediaIdx === CONTENT_INSERTS[insertIdx].at) {
-        const { Component, key, size } = CONTENT_INSERTS[insertIdx];
-        result.push(
-          <div key={key} className={`content-cell content-cell-${size}`}>
-            <Component />
-          </div>
-        );
+        result.push(renderInsert(CONTENT_INSERTS[insertIdx]));
         insertIdx++;
         continue;
       }
@@ -121,12 +127,7 @@ export default function Home() {
 
     // Append any remaining inserts (e.g. outro at the very end)
     while (insertIdx < CONTENT_INSERTS.length) {
-      const { Component, key, size } = CONTENT_INSERTS[insertIdx];
-      result.push(
-        <div key={key} className={`content-cell content-cell-${size}`}>
-          <Component />
-        </div>
-      );
+      result.push(renderInsert(CONTENT_INSERTS[insertIdx]));
       insertIdx++;
     }
 

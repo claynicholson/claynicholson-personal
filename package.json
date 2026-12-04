@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "photos": "node scripts/photos.mjs sync",
+    "photos:build": "node scripts/photos.mjs build"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
