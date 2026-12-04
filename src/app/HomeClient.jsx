@@ -67,13 +67,14 @@ function MediaItem({ item }) {
 // card's text at runtime, so it never carries excess empty space.
 const CONTENT_INSERTS = [
   { at: 0,   Component: HeroCard,       key: "hero",       size: "sm" },
+  { at: 2,   project: PROJECTS[0],      key: "project-isometricboston" },
   { at: 6,   Component: AboutCard,      key: "about",      size: "sm" },
   { at: 12,  Component: PastCard,       key: "past",       size: "sm" },
   { at: 18,  Component: PresentCard,    key: "present",    size: "sm" },
   { at: 24,  Component: FutureCard,     key: "future",     size: "sm" },
   { at: 30,  Component: ExperienceCard, key: "experience", size: "lg" },
   { at: 38,  Component: ProjectsCard,   key: "projects",   size: "lg" },
-  ...PROJECTS.map((p) => ({ at: 38, project: p, key: `project-${p.key}` })),
+  ...PROJECTS.slice(1).map((p) => ({ at: 38, project: p, key: `project-${p.key}` })),
   { at: 52,  Component: ResearchCard,   key: "research",   size: "lg" },
   { at: 62,  Component: AwardsCard,     key: "awards",     size: "lg" },
   { at: 74,  Component: RoboticsCard,   key: "robotics",   size: "sm" },

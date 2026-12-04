@@ -501,18 +501,36 @@ a:hover {
   isolation: isolate;
 }
 
-.project-tile-img {
+/* The media layer zooms; image and video inside it share the same camera move. */
+.project-tile-media {
+  position: absolute;
+  inset: 0;
+  transform-origin: calc(var(--mx) * 100%) calc(var(--my) * 100%);
+  transition:
+    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+    transform-origin 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.project-tile-img,
+.project-tile-video {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.project-tile-img {
   filter: grayscale(100%) contrast(1.05);
-  transform-origin: calc(var(--mx) * 100%) calc(var(--my) * 100%);
-  transition:
-    transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
-    transform-origin 0.6s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.6s ease;
-  will-change: transform;
+  transition: filter 0.6s ease;
+}
+
+/* Hover video sits on top of the still and fades in once hovered. */
+.project-tile-video {
+  opacity: 0;
+  transition: opacity 0.5s ease;
 }
 
 /* Inner shadow that deepens on hover, so the tile reads as a window you lean into. */
@@ -561,9 +579,14 @@ a:hover {
 }
 
 @media (hover: hover) {
-  .project-tile:hover .project-tile-img {
+  .project-tile:hover .project-tile-media {
     transform: scale(var(--zoom, 1.6));
+  }
+  .project-tile:hover .project-tile-img {
     filter: none;
+  }
+  .project-tile:hover .project-tile-video {
+    opacity: 1;
   }
   .project-tile:hover::after {
     box-shadow: inset 0 0 90px 10px rgba(0, 0, 0, 0.35);
@@ -584,8 +607,8 @@ a:hover {
 .project-tile:focus-visible .project-tile-caption { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-tile-img { transition: filter 0.3s ease; }
-  .project-tile:hover .project-tile-img { transform: none; }
+  .project-tile-media { transition: none; }
+  .project-tile:hover .project-tile-media { transform: none; }
 }
 
 @media (max-width: 1024px) {

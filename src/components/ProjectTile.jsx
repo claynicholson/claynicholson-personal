@@ -4,7 +4,8 @@ import { useCallback, useRef } from "react";
 
 // Featured projects shown as photo tiles in the home mosaic. Each is a black-and-
 // white preview of the site; hovering colours it and pushes the camera in toward
-// the cursor, so moving the mouse pans around inside the page. zoom = how far in.
+// the cursor, so moving the mouse pans around inside the page. zoom = how far in;
+// video (optional) plays in place of the still while hovered.
 export const PROJECTS = [
   {
     key: "isometricboston",
@@ -21,8 +22,9 @@ export const PROJECTS = [
     description: "Open-source MCP server that lets AI apps design real circuit boards in KiCad.",
     href: "https://coppereda.com/",
     image: "/projects/copper.webp",
-    alt: "The Copper website: copper-kicad-mcp, with an exploded view of a circuit board's layers",
-    zoom: 1.6,
+    video: "/projects/copper-turntable.webm",
+    alt: "3D render of a USB-C power bank circuit board designed with Copper, turning slowly",
+    zoom: 1.25,
   },
   {
     key: "chipscan",
@@ -30,17 +32,18 @@ export const PROJECTS = [
     description: "Automated optical inspection for wafers: microscope scan in, annotated defects out.",
     href: "https://github.com/claynicholson/Chipscan",
     image: "/projects/chipscan.webp",
-    alt: "Microscope scan of a chip with dust and fibre defects circled in red",
-    zoom: 1.7,
+    alt: "Heatmaps of defects found across a full 100 mm wafer",
+    zoom: 1.8,
   },
 ];
 
 export default function ProjectTile({ project }) {
   const ref = useRef(null);
+  const videoRef = useRef(null);
   const external = project.href.startsWith("http");
 
   // Track the cursor as fractions of the tile; CSS turns them into the zoom
-  // origin and a slight tilt.
+  // origin.
   const onMove = useCallback((e) => {
     const el = ref.current;
     if (!el) return;
@@ -49,11 +52,16 @@ export default function ProjectTile({ project }) {
     el.style.setProperty("--my", ((e.clientY - r.top) / r.height).toFixed(3));
   }, []);
 
+  const onEnter = useCallback(() => {
+    videoRef.current?.play().catch(() => {});
+  }, []);
+
   const onLeave = useCallback(() => {
     const el = ref.current;
     if (!el) return;
     el.style.setProperty("--mx", "0.5");
     el.style.setProperty("--my", "0.5");
+    videoRef.current?.pause();
   }, []);
 
   return (
@@ -62,12 +70,27 @@ export default function ProjectTile({ project }) {
       href={project.href}
       className="project-tile span-l-lg"
       style={{ "--zoom": project.zoom }}
+      onMouseEnter={onEnter}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       aria-label={`${project.title}: ${project.description}`}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
     >
-      <img src={project.image} alt={project.alt} loading="lazy" decoding="async" className="project-tile-img" />
+      <div className="project-tile-media">
+        <img src={project.image} alt={project.alt} loading="lazy" decoding="async" className="project-tile-img" />
+        {project.video && (
+          <video
+            ref={videoRef}
+            src={project.video}
+            className="project-tile-video"
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+          />
+        )}
+      </div>
       <div className="project-tile-caption">
         <span className="project-tile-title">
           {project.title}
